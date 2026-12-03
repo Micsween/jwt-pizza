@@ -102,7 +102,8 @@ type JWTPayload = {
 interface PizzaService {
   login(email: string, password: string): Promise<User>;
   register(email: string, password: string, role: string): Promise<User>;
-  updateUser(user: User): Promise<User>;
+  // currentPassword is required by the service to change your own email or password
+  updateUser(user: User, currentPassword?: string): Promise<User>;
   getUsers(page: number, limit: number, nameFilter: string): Promise<UserList>;
   deleteUser(user: User): Promise<void>;
   logout(): void;

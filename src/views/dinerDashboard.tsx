@@ -16,7 +16,9 @@ export default function DinerDashboard(props: Props) {
   const [orders, setOrders] = React.useState<Order[]>([]);
   const nameRef = React.useRef<HTMLInputElement>(null);
   const emailRef = React.useRef<HTMLInputElement>(null);
-  const passwordRef = React.useRef<HTMLInputElement>(null);   
+  const passwordRef = React.useRef<HTMLInputElement>(null);
+  const currentPasswordRef = React.useRef<HTMLInputElement>(null);
+  const [message, setMessage] = React.useState('');
 
   React.useEffect(() => {
     (async () => {
@@ -42,10 +44,22 @@ async function updateUser() {
     password: passwordRef.current?.value || undefined,
     roles: user.roles,
   };
+  // The service only needs it to change the email or password
+  const currentPassword = currentPasswordRef.current?.value || undefined;
 
-  await pizzaService.updateUser(updatedUser);
+  setMessage('');
+  try {
+    const savedUser = await pizzaService.updateUser(updatedUser, currentPassword);
+    props.setUser(savedUser);
+  } catch (error) {
+    // Stay open so the user can fix it, e.g. a wrong current password
+    setMessage((error as { message?: string })?.message ?? 'Unable to update user');
+    return;
+  }
 
-  props.setUser(updatedUser);
+  // Don't leave passwords sitting in the form
+  if (passwordRef.current) passwordRef.current.value = '';
+  if (currentPasswordRef.current) currentPasswordRef.current.value = '';
   setTimeout(() => {
     HSOverlay.close(document.getElementById('hs-jwt-modal')!);
   }, 100);
@@ -132,15 +146,19 @@ async function updateUser() {
           <CloseIcon className="" />
         </button>
       </div>
-      <div className="p-4 overflow-y-scroll max-h-52">
+      <div className="p-4 overflow-y-scroll max-h-80">
         <div className="my-4 text-lg text-start grid grid-cols-5 gap-2 items-center">
           <div className="font-semibold">name:</div>
           <input type="text" className="col-span-4 border border-dominos-gray-200 rounded-md p-1" defaultValue={user.name} ref={nameRef} />
           <div className="font-semibold">email:</div>
           <input type="email" className="col-span-4 border border-dominos-gray-200 rounded-md p-1" defaultValue={user.email} ref={emailRef} />
           <div className="font-semibold">password:</div>
-          <input id="password" type="text" className="col-span-4 border border-dominos-gray-200 rounded-md p-1" defaultValue="" ref={passwordRef} />
+          <input id="password" type="password" autoComplete="new-password" className="col-span-4 border border-dominos-gray-200 rounded-md p-1" defaultValue="" ref={passwordRef} />
+          <div className="font-semibold">current:</div>
+          <input id="currentPassword" type="password" autoComplete="current-password" aria-label="current password" className="col-span-4 border border-dominos-gray-200 rounded-md p-1" defaultValue="" ref={currentPasswordRef} />
+          <div className="col-span-5 text-sm text-dominos-gray-500">Enter your current password to change your email or password.</div>
         </div>
+        <div className="h-4 text-dominos-red font-normal">{message}</div>
       </div>
       <div className="flex justify-end items-center gap-x-2 py-3 px-4 border-t  bg-dominos-gray-100 rounded-b-xl">
         <button type="button" className="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-dominos-gray-200 bg-white text-dominos-gray-900 shadow-sm hover:bg-dominos-gray-50 disabled:opacity-50 disabled:pointer-events-none" onClick={updateUser}>
