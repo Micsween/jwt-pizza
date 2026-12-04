@@ -1,4 +1,5 @@
 import { test, expect } from 'playwright-test-coverage';
+import { admin, diner, franchisee, newUserPassword } from './testAccounts';
 
 
 test('home page', async ({ page }) => {
@@ -25,8 +26,8 @@ test('purchase with login', async ({ page }) => {
 
     await page.goto('/');
     await page.getByRole('link', { name: 'Login' }).click();
-    await page.getByRole('textbox', { name: 'Email address' }).fill('a@jwt.com');
-    await page.getByRole('textbox', { name: 'Password' }).fill('admin');
+    await page.getByRole('textbox', { name: 'Email address' }).fill(admin.email);
+    await page.getByRole('textbox', { name: 'Password' }).fill(admin.password);
     await page.getByRole('button', { name: 'Login' }).click();
     await page.getByRole('button', { name: 'Order now' }).click();
     await page.getByRole('link', { name: 'Image Description Margarita' }).click();
@@ -55,11 +56,10 @@ test('view franchise page as non-franchisee', async ({ page }) => {
 
 
 test('Open and close store as franchisee', async ({ page }) => {
-  //f@jwt.com", "password":"franchisee"await page.getByRole('link', { name: 'Login', exact: true }).click();
   await page.goto('/');
   await page.getByRole('link', { name: 'Login' }).click();
-  await page.getByRole('textbox', { name: 'Email address' }).fill('f@jwt.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('franchisee');
+  await page.getByRole('textbox', { name: 'Email address' }).fill(franchisee.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(franchisee.password);
   await page.getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('link', { name: 'Logout' })).toBeVisible();
   await page.getByRole('navigation', { name: 'Global' }).getByRole('link', { name: 'Franchise' }).click();
@@ -89,8 +89,8 @@ test('create and close franchise as admin', async ({ page }) => {
 
   await page.goto('/');
   await page.getByRole('link', { name: 'Login' }).click();
-  await page.getByRole('textbox', { name: 'Email address' }).fill('a@jwt.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('admin');
+  await page.getByRole('textbox', { name: 'Email address' }).fill(admin.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(admin.password);
   await page.getByRole('button', { name: 'Login' }).click();
   await page.getByRole('link', { name: 'Admin' }).click();
   await expect(page.getByRole('heading', { name: "Mama Ricci's kitchen" })).toBeVisible();
@@ -113,9 +113,9 @@ test('view dashboard as diner', async ({ page }) => {
 await page.goto('/');
 await page.goto('http://localhost:5173/');
 await page.getByRole('link', { name: 'Login' }).click();
-await page.getByRole('textbox', { name: 'Email address' }).fill('d@jwt.com');
+await page.getByRole('textbox', { name: 'Email address' }).fill(diner.email);
 await page.getByRole('textbox', { name: 'Password' }).click();
-await page.getByRole('textbox', { name: 'Password' }).fill('diner');
+await page.getByRole('textbox', { name: 'Password' }).fill(diner.password);
 await page.getByRole('button', { name: 'Login' }).click();
 await page.getByRole('link', { name: 'pd' }).click();
 
@@ -139,7 +139,7 @@ test('register a new diner', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Welcome to the party' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Full name' }).fill('Test Diner');
   await page.getByRole('textbox', { name: 'Email address' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill('testpassword');
+  await page.getByRole('textbox', { name: 'Password' }).fill(newUserPassword);
   await page.getByRole('button', { name: 'Register' }).click();
 
   // Registering logs the new user in and returns to the home page.

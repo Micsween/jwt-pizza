@@ -1,5 +1,6 @@
 import { test, expect } from 'playwright-test-coverage';
 import type { Page, APIRequestContext } from '@playwright/test';
+import { admin, newUserPassword } from './testAccounts';
 
 const serviceUrl = 'http://localhost:3000';
 
@@ -8,7 +9,7 @@ function uniqueId() {
 }
 
 async function registerUser(request: APIRequestContext, name: string, email = `${name.replace(/\s/g, '')}@jwt.com`) {
-  const res = await request.post(`${serviceUrl}/api/auth`, { data: { name, email, password: 'pw' } });
+  const res = await request.post(`${serviceUrl}/api/auth`, { data: { name, email, password: newUserPassword } });
   expect(res.ok()).toBeTruthy();
   return { name, email };
 }
@@ -16,8 +17,8 @@ async function registerUser(request: APIRequestContext, name: string, email = `$
 async function openUsersTab(page: Page) {
   await page.goto('/');
   await page.getByRole('link', { name: 'Login' }).click();
-  await page.getByRole('textbox', { name: 'Email address' }).fill('a@jwt.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('admin');
+  await page.getByRole('textbox', { name: 'Email address' }).fill(admin.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(admin.password);
   await page.getByRole('button', { name: 'Login' }).click();
   await page.getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('tab', { name: 'Users' }).click();

@@ -17,7 +17,20 @@ export default function AdminDashboard(props: Props) {
   const [franchiseList, setFranchiseList] = React.useState<FranchiseList>({ franchises: [], more: false });
   const [franchisePage, setFranchisePage] = React.useState(0);
   const filterFranchiseRef = React.useRef<HTMLInputElement>(null);
-  const [tab, setTab] = React.useState<'franchises' | 'users'>('franchises');
+  const [tab, setTab] = React.useState<'franchises' | 'users' | 'chaos'>('franchises');
+  // TEMPORARY (chaos testing drill). The service can't report the current
+  // state, so it's unknown (null) until this page sets it.
+  const [chaos, setChaos] = React.useState<boolean | null>(null);
+  const [chaosError, setChaosError] = React.useState('');
+
+  async function changeChaos(enabled: boolean) {
+    setChaosError('');
+    try {
+      setChaos(await pizzaService.setChaos(enabled));
+    } catch (error) {
+      setChaosError((error as Error).message);
+    }
+  }
 
   React.useEffect(() => {
     (async () => {
@@ -46,7 +59,7 @@ export default function AdminDashboard(props: Props) {
     response = (
       <View title="Mama Ricci's kitchen">
         <div role="tablist" className="--prevent-on-load-init flex justify-center gap-2 pt-4">
-          {(['franchises', 'users'] as const).map((t) => (
+          {(['franchises', 'users', 'chaos'] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={`px-4 py-1 text-sm font-semibold capitalize border-b-2 ${tab === t ? 'border-orange-400 text-orange-400' : 'border-transparent text-neutral-300 hover:text-dominos-link'}`} onClick={() => setTab(t)}>
               {t}
             </button>
@@ -56,6 +69,23 @@ export default function AdminDashboard(props: Props) {
           <div className="text-start py-8 px-4 sm:px-6 lg:px-8">
             <h3 className="text-jwt-brown text-xl">Users</h3>
             <UsersTable />
+          </div>
+        )}
+        {tab === 'chaos' && (
+          <div className="text-start py-8 px-4 sm:px-6 lg:px-8">
+            <h3 className="text-jwt-brown text-xl">Chaos testing</h3>
+            <p className="text-neutral-300 text-sm my-2">While chaos is on, about half of all pizza orders fail with a 500 error. Turn it off when the drill is over.</p>
+            <p className="text-neutral-100 my-4" data-testid="chaosState">
+              Chaos is{' '}
+              {chaos === null ? (
+                <span className="text-dominos-gray-500">unknown until you set it here</span>
+              ) : (
+                <span className={`font-semibold ${chaos ? 'text-dominos-red' : 'text-orange-400'}`}>{chaos ? 'on' : 'off'}</span>
+              )}
+            </p>
+            <Button title="Turn chaos on" onPress={() => changeChaos(true)} disabled={chaos === true} className="ml-0 disabled:bg-dominos-gray-500" />
+            <Button title="Turn chaos off" onPress={() => changeChaos(false)} disabled={chaos === false} className="disabled:bg-dominos-gray-500" />
+            {chaosError && <p className="text-dominos-red text-sm">{chaosError}</p>}
           </div>
         )}
         {tab === 'franchises' && (

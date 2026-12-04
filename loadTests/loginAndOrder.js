@@ -1,3 +1,4 @@
+/* global __ENV */ // provided by k6
 import { sleep, check, group, fail } from "k6";
 import http from "k6/http";
 import jsonpath from "https://jslib.k6.io/jsonpath/1.0.2/index.js";
@@ -35,7 +36,8 @@ export function scenario_1() {
     // Login
     response = http.put(
       "https://pizza-service.cybertron.click/api/auth",
-      '{"email":"d@jwt.com","password":"diner"}',
+      // The password comes from the environment: k6 run -e DINER_PASSWORD=... loginAndOrder.js
+      JSON.stringify({ email: "d@jwt.com", password: __ENV.DINER_PASSWORD }),
       {
         headers: {
           accept: "*/*",
