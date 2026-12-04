@@ -115,12 +115,6 @@ class HttpPizzaService implements PizzaService {
     return this.callEndpoint(`/api/franchise?page=${page}&limit=${limit}&name=${nameFilter}`);
   }
 
-  // TEMPORARY (chaos testing drill): makes about half of all orders fail
-  async setChaos(enabled: boolean): Promise<boolean> {
-    const { chaos } = await this.callEndpoint(`/api/order/chaos/${enabled}`, 'PUT');
-    return chaos;
-  }
-
   async closeFranchise(franchise: Franchise): Promise<void> {
     return this.callEndpoint(`/api/franchise/${franchise.id}`, 'DELETE');
   }
