@@ -5,7 +5,7 @@ JWT PIZZA PEN TEST REPORT
 | Peer 1 | Michelle Sweeney | https://pizza.cybertron.click |
 | Peer 2 | David Heap       | https://pizza.heapgames.click |
 
-I forgot to take screenshots for the of the self-attacks. And its too late to redo them because I fixed them. SO! Please just believe me
+I forgot to take screenshots for some of the self-attacks. And it's too late to redo them because I fixed them. SO! Please just believe me
 
 1. Logging in without a password
    - Date: 12/01/2026
@@ -81,7 +81,7 @@ Peer 1 attacks on peer 2: Create an attack record for each attack (5 total).
 - Target https://pizza.heapgames.click
 - Identification & Authentication Failures
 - Severity: 2
-- Description: I saw some duplicate email addresses so I wondered if I made another account with the same email as the admin if i would just automatically be an admin. So I made a cupcake@jwt.com account, changed the email to a@jwt.com and.... nothing changed. So I tried logging out and logging back in, and.. I couldn't log in as cupcake anymore. So I broke that account. LOL! user: a@jwt.com pass: admin account still works, but user: a@jwt.com pass: cupcake is dead.
+- Description: I saw some duplicate email addresses so I wondered if I made another account with the same email as the admin if I would just automatically be an admin. So I made a cupcake@jwt.com account, changed the email to a@jwt.com and.... nothing changed. So I tried logging out and logging back in, and.. I couldn't log in as cupcake anymore. So I broke that account. LOL! user: a@jwt.com pass: admin account still works, but user: a@jwt.com pass: cupcake is dead.
   So if you override a previous user's email your account is just not accessible I guess?
 - Correction: X
 
