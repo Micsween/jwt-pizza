@@ -5,6 +5,9 @@ JWT PIZZA PEN TEST REPORT
 | Peer 1 | Michelle Sweeney | https://pizza.cybertron.click |
 | Peer 2 | David Heap       | https://pizza.heapgames.click |
 
+Self Attack
+Peer 1 - Michelle Sweeney
+
 I forgot to take screenshots for some of the self-attacks. And it's too late to redo them because I fixed them. SO! Please just believe me
 
 1. Logging in without a password
@@ -46,7 +49,13 @@ I forgot to take screenshots for some of the self-attacks. And it's too late to 
    - Severity: 3
    - Correction: When a request to delete a franchise arrives, the service now verifies their role as an admin.
 
-Peer attacks
+Peer 2 - David Heap
+Unfortunately I was not able to harden my application despite finding security flaws before the scheduled time. This means I'll have a lot of work to do when Michelle is done but I'm going to do my best to attack hers.
+
+I do remember that there were vulnerabilities I found where the customer can change the price and that you can log in without a password into the backend. You can also I'm going to try to replicate these errors on Michelle's site and also do some SQL injection or changing my email to an admin email.
+
+## Peer attacks
+
 Peer 1 attacks on peer 2: Create an attack record for each attack (5 total).
 
 1.
@@ -113,3 +122,26 @@ Peer 1 attacks on peer 2: Create an attack record for each attack (5 total).
 - Correction: X
 
 ![alt text](image-5.png)
+
+Peer 2 attacks on Peer 1
+**Target:** `https://pizza.cybertron.click/`
+**Date:** 12/7/26
+
+| #   | Category                  | Severity | Result                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | ------------------------- | :------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Security Misconfiguration |    0     | Tried several passwords including `admin` and empty — didn't get in.                                                                                                                                                                                                                                                                                                                                                             |
+| 2   | Insecure Design           |    0     | Tried to change my pizza price in the browser. Couldn't force it to `0` or negative; the UI appears to pull the correct price or clean my changes. Even though I couldn't get it to pull up client side, I was still able to get some successful responses in burp suite for a negative number. I thought this was something until I saw that the response came back with the correct price instead of my altered one. Good job! |
+| 3   | Broken Access Control     |    0     | Can't access any other URL — not forwarding me anywhere or letting me see them.                                                                                                                                                                                                                                                                                                                                                  |
+| 4   | Security Misconfiguration |    0     | Tried to register as an `admin` instead of a `diner` via Burp Suite Repeater — nothing worked.                                                                                                                                                                                                                                                                                                                                   |
+| 5   | Injection                 |    0     | Couldn't inject SQL into the register or login fields; input was sanitized really well.                                                                                                                                                                                                                                                                                                                                          |
+
+Learning Notes
+
+# David
+
+I learned that client-side validation is a convenience for users, not a security control, and that the only way to know what a site actually does is to bypass the browser and test the backend directly. On Michelle's site the browser cleaned my price edits, so it looked secure — but I only found out how the server really behaved by intercepting the order request in Burp Suite and submitting modified prices myself. The responses came back 200 OK, but the price in the response had been changed from what I sent, which told me the server was re-validating and overriding the client value instead of trusting it. Just as important, I learned not to trust a "0" too early: I ran five tests, scored them all as no-finding, and almost concluded the site was secure before testing the API directly showed me what was actually happening. Testing the same action through a different layer is what gave me a real answer instead of an assumption.
+
+# Michelle
+
+One thing I learned about was Github artifacts. I thought everything was gitignored and that putting all my secrets as part of the repo secrets would mean everything is fine. But apparently, as part of github actions, github saves a downloadable version of the files it made, that is listed PUBLICLY! Which normally would be fine, but mine had credentials in it! WHICH IS REALLY BAD.
+I had Claude delete them for me (I did not trust myself to delete them without deleting my repo) And did some digging into why it happened. Basically my build job filled in all the blanked out secrets into my config.js file, and then copied it into ./dist (which is what we do to upload it as a docker image). But then this was uploaded as an artifact in my github repo. Which anyone can see. My fix ended up being deleting it as the last step in my ci.yml file.
